@@ -1,0 +1,305 @@
+openapi: 3.1.0
+info:
+  title: DocFlow AI Sandbox API
+  version: 1.0.0
+  description: >
+    Обезличенный REST API контракт демонстрационной платформы электронного документооборота
+    с генерацией черновиков ИИ, проверкой человеком, криптографической подписью и тестовыми шлюзами.
+servers:
+  - url: https://example.org
+    description: Изолированная песочница (Sandbox)
+
+security:
+  - OAuth2AuthCode: [documents:read, documents:write, signature:sign]
+
+tags:
+  - name: Cabinet & Documents
+    description: Личный кабинет и хранилище пользовательских документов
+  - name: AI Document Generator
+    description: Генерация и извлечение реквизитов документов нейросетью
+  - name: Digital Signature
+    description: Изолированный контур электронной подписи (Mock Crypto)
+  - name: Gov Gateway & Audit
+    description: Тестовые шлюзы ведомств и журнал операций
+
+paths:
+  /documents/generate:
+    post:
+      summary: Сгенерировать черновик документа с помощью ИИ
+      description: Запускает пайплайн распознавания источника и формирования черновика заявления с обязательной проверкой пользователем.
+      operationId: generateDocumentDraft
+      tags:
+        - AI Document Generator
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateDocumentRequest"
+            example:
+              documentType: tax_application
+              userId: USER-10025
+              source: uploaded_document
+              requestedBy: user
+              requireSignature: true
+      responses:
+        "202":
+          description: Задача на генерацию принята; создан черновик в статусе pending_review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentDraftResponse"
+              example:
+                draftId: DRF-2026-8841
+                status: pending_review
+                humanReviewRequired: true
+                confidenceScore: 0.98
+                extractedFields:
+                  taxpayerId: "000000000000"
+                  declarationYear: 2025
+                  amountRub: 15400.00
+        "401":
+          description: Недействительный или просроченный токен OAuth 2.0
+        "422":
+          description: Ошибка валидации параметров запроса
+
+  /documents/{draftId}/sign:
+    post:
+      summary: Подписать проверенный черновик электронной подписью
+      description: Передает хеш документа в сервис ЭП после подтверждения реквизитов пользователем.
+      operationId: signDocumentDraft
+      tags:
+        - Digital Signature
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          description: Идентификатор черновика документа
+          schema:
+            type: string
+            example: DRF-2026-8841
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignDocumentRequest"
+            example:
+              userConfirmed: true
+              certificateThumbprint: A1B2C3D4E5F600112233445566778899AABBCCDD
+      responses:
+        "200":
+          description: Документ успешно подписан открепленной подписью (CMS/PKCS#7 Mock)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignatureResult"
+              example:
+                draftId: DRF-2026-8841
+                status: signed
+                signatureId: SIG-99104
+                signedAt: "2026-12-24T19:45:00Z"
+        "409":
+          description: Невозможно подписать документ без подтверждения проверки пользователем
+
+  /documents/{draftId}/submit:
+    post:
+      summary: Отправить подписанный документ в тестовый шлюз ведомства
+      description: Формирует транспортный контейнер (документ + ЭП), отправляет в песочницу ведомства и фиксирует событие в истории операций.
+      operationId: submitDocumentToGateway
+      tags:
+        - Gov Gateway & Audit
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          description: Идентификатор подписанного документа
+          schema:
+            type: string
+            example: DRF-2026-8841
+      responses:
+        "200":
+          description: Пакет принят тестовым шлюзом, сформирована квитанция и запись аудита
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubmissionReceipt"
+              example:
+                draftId: DRF-2026-8841
+                status: sent_to_agency
+                gatewayReceiptId: MOCK-GW-2026-5519
+                auditEventId: AUD-77412
+
+  /audit/operations:
+    get:
+      summary: Получить историю операций пользователя
+      description: Возвращает хронологический журнал генерации, подписания, отправки и подготовки документов к печати.
+      operationId: listAuditOperations
+      tags:
+        - Gov Gateway & Audit
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Максимальное количество записей в ответе
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
+            default: 100
+      responses:
+        "200":
+          description: Список записей журнала аудита
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuditLogList"
+              example:
+                total: 1
+                items:
+                  - eventId: AUD-77412
+                    draftId: DRF-2026-8841
+                    actor: USER-10025
+                    action: SUBMITTED_TO_MOCK_GATEWAY
+                    timestamp: "2026-12-24T19:46:12Z"
+
+components:
+  securitySchemes:
+    OAuth2AuthCode:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://example.org
+          tokenUrl: https://example.org
+          scopes:
+            documents:read: Чтение документов и истории операций
+            documents:write: Генерация черновиков и отправка пакетов
+            signature:sign: Вызов изолированного сервиса электронной подписи
+
+  schemas:
+    GenerateDocumentRequest:
+      type: object
+      required:
+        - documentType
+        - userId
+        - source
+        - requestedBy
+        - requireSignature
+      properties:
+        documentType:
+          type: string
+          enum: [tax_application, income_certificate, custom_claim]
+        userId:
+          type: string
+          pattern: "^USER-[0-9]+$"
+        source:
+          type: string
+          enum: [uploaded_document, profile_data, manual_input]
+        requestedBy:
+          type: string
+          enum: [user, system_workflow]
+        requireSignature:
+          type: boolean
+
+    DocumentDraftResponse:
+      type: object
+      required:
+        - draftId
+        - status
+        - humanReviewRequired
+        - confidenceScore
+      properties:
+        draftId:
+          type: string
+        status:
+          type: string
+          enum: [pending_review, ready_for_signature, signed, sent_to_agency]
+        humanReviewRequired:
+          type: boolean
+          const: true
+        confidenceScore:
+          type: number
+          minimum: 0
+          maximum: 1
+        extractedFields:
+          type: object
+          additionalProperties: true
+
+    SignDocumentRequest:
+      type: object
+      required:
+        - userConfirmed
+        - certificateThumbprint
+      properties:
+        userConfirmed:
+          type: boolean
+        certificateThumbprint:
+          type: string
+
+    SignatureResult:
+      type: object
+      required:
+        - draftId
+        - status
+        - signatureId
+        - signedAt
+      properties:
+        draftId:
+          type: string
+        status:
+          type: string
+          enum: [signed]
+        signatureId:
+          type: string
+        signedAt:
+          type: string
+          format: date-time
+
+    SubmissionReceipt:
+      type: object
+      required:
+        - draftId
+        - status
+        - gatewayReceiptId
+        - auditEventId
+      properties:
+        draftId:
+          type: string
+        status:
+          type: string
+          enum: [sent_to_agency]
+        gatewayReceiptId:
+          type: string
+        auditEventId:
+          type: string
+
+    AuditLogList:
+      type: object
+      required:
+        - total
+        - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            type: object
+            required:
+              - eventId
+              - draftId
+              - actor
+              - action
+              - timestamp
+            properties:
+              eventId:
+                type: string
+              draftId:
+                type: string
+              actor:
+                type: string
+              action:
+                type: string
+              timestamp:
+                type: string
+                format: date-time

@@ -1,0 +1,44 @@
+// @ts-check
+const config = {
+  title: "Systems Architecture & AI QA Portfolio",
+  tagline: "Docs-as-Code, API Contracts & LLM Verification",
+  url: "https://github.io",
+  baseUrl: "/ai-docs-portfolio/",
+  organizationName: "ekatmoz88-alt",
+  projectName: "ai-docs-portfolio",
+  onBrokenLinks: "throw",
+  markdown: {
+    mermaid: true,
+    hooks: {
+      onBrokenMarkdownLinks: "warn",
+    },
+  },
+  themes: ["@docusaurus/theme-mermaid"],
+  presets: [
+    [
+      "classic",
+      {
+        docs: {
+          routeBasePath: "/",
+          sidebarPath: require.resolve("./sidebars.js"),
+        },
+        blog: false,
+        theme: {
+          customCss: require.resolve("./src/css/custom.css"),
+        },
+      },
+    ],
+  ],
+  themeConfig: {
+    navbar: {
+      title: "TechDocs & AI QA",
+      items: [
+        { to: "/api-architecture/overview", label: "API & Architecture", position: "left" },
+        { to: "/ai-qa-verification/claim-pipeline", label: "AI Verification", position: "left" },
+        { to: "/codelabs/setup-docs-ci", label: "Codelabs", position: "left" },
+        { href: "https://github.com", label: "GitHub", position: "right" },
+      ],
+    },
+  },
+};
+module.exports = config;

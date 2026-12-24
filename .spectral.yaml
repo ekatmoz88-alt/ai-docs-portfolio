@@ -1,0 +1,7 @@
+extends: ["spectral:oas"]
+rules:
+  operation-description: error
+  operation-operationId: error
+  operation-tags: error
+  oas3-valid-schema-example: error
+  info-contact: off
