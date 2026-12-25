@@ -33,11 +33,12 @@ const config = {
     navbar: {
       title: "TechDocs & AI QA",
       items: [
+        { to: "/ci-cd-dashboard", label: "CI/CD Dashboard", position: "left" },
         { to: "/api-architecture/overview", label: "API & Architecture", position: "left" },
         { href: "pathname:///ai-docs-portfolio/api-reference.html", label: "Swagger UI (OpenAPI 3.1)", position: "left" },
         { to: "/ai-qa-verification/claim-pipeline", label: "AI Verification", position: "left" },
         { to: "/codelabs/setup-docs-ci", label: "Codelabs", position: "left" },
-        { href: "https://github.com", label: "GitHub", position: "right" },
+        { href: "https://github.com/ekatmoz88-alt/ai-docs-portfolio", label: "GitHub", position: "right" },
       ],
     },
   },
