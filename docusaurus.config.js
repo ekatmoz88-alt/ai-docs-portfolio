@@ -34,6 +34,7 @@ const config = {
       title: "TechDocs & AI QA",
       items: [
         { to: "/api-architecture/overview", label: "API & Architecture", position: "left" },
+        { href: "pathname:///ai-docs-portfolio/api-reference.html", label: "Swagger UI (OpenAPI 3.1)", position: "left" },
         { to: "/ai-qa-verification/claim-pipeline", label: "AI Verification", position: "left" },
         { to: "/codelabs/setup-docs-ci", label: "Codelabs", position: "left" },
         { href: "https://github.com", label: "GitHub", position: "right" },

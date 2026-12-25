@@ -41,7 +41,7 @@ jobs:
       - name: Lint OpenAPI 3.1 specs with Spectral
         run: npx spectral lint specs/*.yaml --fail-severity=error
       - name: Build Docusaurus static site
-        run: npm run build
+        run: cp specs/docflow-api.yaml static/docflow-api.yaml && npm run build
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

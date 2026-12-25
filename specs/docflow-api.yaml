@@ -1,75 +1,175 @@
 openapi: 3.1.0
 info:
   title: DocFlow AI Sandbox API
-  version: 1.0.0
+  version: 1.2.0
   description: >
-    Обезличенный REST API контракт демонстрационной платформы электронного документооборота
-    с генерацией черновиков ИИ, проверкой человеком, криптографической подписью и тестовыми шлюзами.
+    Обезличенный REST API контракт 8-модульной платформы документооборота
+    с явным разделением ответственности между AI-генератором, проверкой
+    человеком (Human Review), изолированным сервисом электронной подписи (ЭП),
+    тестовыми шлюзами ведомств, журналом аудита и печатью PDF/A.
 servers:
   - url: https://example.org
-    description: Изолированная песочница (Sandbox)
-
-security:
-  - OAuth2AuthCode: [documents:read, documents:write, signature:sign]
-
+    description: Демонстрационная песочница (Sandbox)
 tags:
   - name: Cabinet & Documents
-    description: Личный кабинет и хранилище пользовательских документов
+    description: Модули 1-2. Личный кабинет, профиль субъекта и загрузка исходных документов
   - name: AI Document Generator
-    description: Генерация и извлечение реквизитов документов нейросетью
+    description: Модуль 3. Генерация черновиков и извлечение реквизитов нейросетью
+  - name: Human Review
+    description: Контур подтверждения или отклонения черновика человеком (Human-in-the-Loop)
   - name: Digital Signature
-    description: Изолированный контур электронной подписи (Mock Crypto)
+    description: Модуль 6. Изолированный контур электронной подписи (Mock Crypto)
   - name: Gov Gateway & Audit
-    description: Тестовые шлюзы ведомств и журнал операций
-
+    description: Модули 5 и 7. Тестовые шлюзы ведомств и журнал операций
+  - name: Print & Export
+    description: Модуль 8. Детерминированная подготовка печатных форм PDF/A
 paths:
+  /users/{userId}/profile:
+    get:
+      summary: Получить профиль пользователя и статус согласий
+      description: Возвращает обезличенные метаданные субъекта из личного кабинета и флаг действующего согласия.
+      operationId: getUserProfile
+      tags:
+        - Cabinet & Documents
+      security:
+        - OAuth2AuthCode:
+            - documents:read
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          description: Идентификатор пользователя в личном кабинете
+          schema:
+            type: string
+            pattern: "^USER-[0-9]+$"
+            example: USER-10025
+      responses:
+        "200":
+          description: Профиль пользователя успешно получен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfileResponse"
+        "401":
+          description: Недействительный токен OAuth 2.0
+        "404":
+          description: Профиль пользователя не найден
+  /documents/upload:
+    post:
+      summary: Загрузить скан или исходный документ в хранилище
+      description: Сохраняет исходный файл (PDF, PNG, JPEG) в изолированное хранилище пользователя.
+      operationId: uploadSourceDocument
+      tags:
+        - Cabinet & Documents
+      security:
+        - OAuth2AuthCode:
+            - documents:write
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - userId
+                - category
+                - file
+              properties:
+                userId:
+                  type: string
+                  pattern: "^USER-[0-9]+$"
+                  example: USER-10025
+                category:
+                  type: string
+                  enum:
+                    - identity_scan
+                    - income_statement
+                    - receipt
+                    - other
+                  example: income_statement
+                file:
+                  type: string
+                  format: binary
+                  description: Бинарный файл исходного документа
+      responses:
+        "201":
+          description: Документ успешно загружен
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadedDocumentResponse"
+        "415":
+          description: Неподдерживаемый формат файла
   /documents/generate:
     post:
       summary: Сгенерировать черновик документа с помощью ИИ
-      description: Запускает пайплайн распознавания источника и формирования черновика заявления с обязательной проверкой пользователем.
+      description: Запускает пайплайн извлечения реквизитов и формирования черновика в статусе pending_review.
       operationId: generateDocumentDraft
       tags:
         - AI Document Generator
+      security:
+        - OAuth2AuthCode:
+            - documents:write
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: "#/components/schemas/GenerateDocumentRequest"
-            example:
-              documentType: tax_application
-              userId: USER-10025
-              source: uploaded_document
-              requestedBy: user
-              requireSignature: true
       responses:
         "202":
-          description: Задача на генерацию принята; создан черновик в статусе pending_review
+          description: Задача на генерацию принята; создан черновик, ожидающий проверки человеком
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/DocumentDraftResponse"
-              example:
-                draftId: DRF-2026-8841
-                status: pending_review
-                humanReviewRequired: true
-                confidenceScore: 0.98
-                extractedFields:
-                  taxpayerId: "000000000000"
-                  declarationYear: 2025
-                  amountRub: 15400.00
         "401":
-          description: Недействительный или просроченный токен OAuth 2.0
+          description: Недействительный токен OAuth 2.0
         "422":
-          description: Ошибка валидации параметров запроса
-
+          description: Ошибка валидации параметров или отсутствует sourceDocumentId при source=uploaded_document
+  /documents/{draftId}/review:
+    post:
+      summary: Подтвердить или отклонить черновик (Human Review)
+      description: Фиксирует решение человека по итогам проверки реквизитов, извлечённых ИИ, перед допуском к ЭП.
+      operationId: reviewDocumentDraft
+      tags:
+        - Human Review
+      security:
+        - OAuth2AuthCode:
+            - documents:write
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          description: Идентификатор черновика документа
+          schema:
+            type: string
+            example: DRF-2026-8841
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewDocumentRequest"
+      responses:
+        "200":
+          description: Результат проверки сохранён
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewDocumentResponse"
+        "409":
+          description: Черновик уже проверен или находится в недопустимом состоянии
   /documents/{draftId}/sign:
     post:
       summary: Подписать проверенный черновик электронной подписью
-      description: Передает хеш документа в сервис ЭП после подтверждения реквизитов пользователем.
+      description: Передаёт хеш документа в изолированный сервис ЭП только после подтверждения проверки пользователем.
       operationId: signDocumentDraft
       tags:
         - Digital Signature
+      security:
+        - OAuth2AuthCode:
+            - signature:sign
       parameters:
         - name: draftId
           in: path
@@ -84,9 +184,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SignDocumentRequest"
-            example:
-              userConfirmed: true
-              certificateThumbprint: A1B2C3D4E5F600112233445566778899AABBCCDD
       responses:
         "200":
           description: Документ успешно подписан открепленной подписью (CMS/PKCS#7 Mock)
@@ -94,21 +191,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SignatureResult"
-              example:
-                draftId: DRF-2026-8841
-                status: signed
-                signatureId: SIG-99104
-                signedAt: "2026-12-24T19:45:00Z"
         "409":
-          description: Невозможно подписать документ без подтверждения проверки пользователем
-
+          description: Невозможно подписать документ без пройденного этапа Human Review (статус не ready_for_signature)
   /documents/{draftId}/submit:
     post:
       summary: Отправить подписанный документ в тестовый шлюз ведомства
-      description: Формирует транспортный контейнер (документ + ЭП), отправляет в песочницу ведомства и фиксирует событие в истории операций.
+      description: Формирует транспортный контейнер (документ + ЭП), отправляет в песочницу и записывает событие в аудит.
       operationId: submitDocumentToGateway
       tags:
         - Gov Gateway & Audit
+      security:
+        - OAuth2AuthCode:
+            - documents:write
       parameters:
         - name: draftId
           in: path
@@ -124,59 +218,133 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/SubmissionReceipt"
-              example:
-                draftId: DRF-2026-8841
-                status: sent_to_agency
-                gatewayReceiptId: MOCK-GW-2026-5519
-                auditEventId: AUD-77412
-
+        "409":
+          description: Документ не подписан электронной подписью
+  /documents/{draftId}/print:
+    post:
+      summary: Сформировать печатную форму документа в формате PDF/A
+      description: >
+        Детерминированно рендерит бланк в архивном формате PDF/A-1b без участия LLM.
+        Допустимо только для документов в статусах signed или sent_to_agency.
+      operationId: renderPrintablePdf
+      tags:
+        - Print & Export
+      security:
+        - OAuth2AuthCode:
+            - documents:read
+      parameters:
+        - name: draftId
+          in: path
+          required: true
+          description: Идентификатор подписанного или отправленного документа
+          schema:
+            type: string
+            example: DRF-2026-8841
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PrintDocumentRequest"
+      responses:
+        "200":
+          description: Печатная форма PDF/A успешно сформирована
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PrintDocumentResponse"
+        "409":
+          description: Печать со штампом ЭП недоступна для неподписанного черновика
   /audit/operations:
     get:
       summary: Получить историю операций пользователя
-      description: Возвращает хронологический журнал генерации, подписания, отправки и подготовки документов к печати.
+      description: Возвращает хронологический журнал операций с поддержкой пагинации (limit и offset).
       operationId: listAuditOperations
       tags:
         - Gov Gateway & Audit
+      security:
+        - OAuth2AuthCode:
+            - documents:read
       parameters:
         - name: limit
           in: query
           required: false
-          description: Максимальное количество записей в ответе
+          description: Максимальное количество записей на странице
           schema:
             type: integer
             minimum: 1
             maximum: 1000
             default: 100
+        - name: offset
+          in: query
+          required: false
+          description: Смещение от начала выборки для постраничной навигации
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
       responses:
         "200":
-          description: Список записей журнала аудита
+          description: Страница записей журнала аудита
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/AuditLogList"
-              example:
-                total: 1
-                items:
-                  - eventId: AUD-77412
-                    draftId: DRF-2026-8841
-                    actor: USER-10025
-                    action: SUBMITTED_TO_MOCK_GATEWAY
-                    timestamp: "2026-12-24T19:46:12Z"
-
 components:
   securitySchemes:
     OAuth2AuthCode:
       type: oauth2
       flows:
         authorizationCode:
-          authorizationUrl: https://example.org
-          tokenUrl: https://example.org
+          authorizationUrl: https://example.org/oauth/authorize
+          tokenUrl: https://example.org/oauth/token
           scopes:
-            documents:read: Чтение документов и истории операций
-            documents:write: Генерация черновиков и отправка пакетов
+            documents:read: Чтение профиля, документов, печатной формы и истории операций
+            documents:write: Загрузка сканов, генерация черновиков, ревью и отправка в шлюз
             signature:sign: Вызов изолированного сервиса электронной подписи
-
   schemas:
+    UserProfileResponse:
+      type: object
+      required:
+        - userId
+        - accountStatus
+        - consentGranted
+        - consentVersion
+        - activeCertificatesCount
+      properties:
+        userId:
+          type: string
+        accountStatus:
+          type: string
+          enum:
+            - verified_sandbox
+            - unverified
+        consentGranted:
+          type: boolean
+        consentVersion:
+          type: string
+        activeCertificatesCount:
+          type: integer
+    UploadedDocumentResponse:
+      type: object
+      required:
+        - sourceDocumentId
+        - userId
+        - category
+        - sha256Checksum
+        - uploadedAt
+      properties:
+        sourceDocumentId:
+          type: string
+        userId:
+          type: string
+        category:
+          type: string
+        sha256Checksum:
+          type: string
+        uploadedAt:
+          type: string
+          format: date-time
     GenerateDocumentRequest:
       type: object
       required:
@@ -188,19 +356,29 @@ components:
       properties:
         documentType:
           type: string
-          enum: [tax_application, income_certificate, custom_claim]
+          enum:
+            - tax_application
+            - income_certificate
+            - custom_claim
         userId:
           type: string
           pattern: "^USER-[0-9]+$"
         source:
           type: string
-          enum: [uploaded_document, profile_data, manual_input]
+          enum:
+            - uploaded_document
+            - profile_data
+            - manual_input
+        sourceDocumentId:
+          type: string
+          description: Обязателен, если source равен uploaded_document
         requestedBy:
           type: string
-          enum: [user, system_workflow]
+          enum:
+            - user
+            - system_workflow
         requireSignature:
           type: boolean
-
     DocumentDraftResponse:
       type: object
       required:
@@ -213,7 +391,12 @@ components:
           type: string
         status:
           type: string
-          enum: [pending_review, ready_for_signature, signed, sent_to_agency]
+          enum:
+            - pending_review
+            - ready_for_signature
+            - rejected
+            - signed
+            - sent_to_agency
         humanReviewRequired:
           type: boolean
           const: true
@@ -224,7 +407,41 @@ components:
         extractedFields:
           type: object
           additionalProperties: true
-
+    ReviewDocumentRequest:
+      type: object
+      required:
+        - decision
+      properties:
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        comment:
+          type: string
+    ReviewDocumentResponse:
+      type: object
+      required:
+        - draftId
+        - decision
+        - status
+        - reviewedAt
+      properties:
+        draftId:
+          type: string
+        decision:
+          type: string
+          enum:
+            - approved
+            - rejected
+        status:
+          type: string
+          enum:
+            - ready_for_signature
+            - rejected
+        reviewedAt:
+          type: string
+          format: date-time
     SignDocumentRequest:
       type: object
       required:
@@ -233,9 +450,9 @@ components:
       properties:
         userConfirmed:
           type: boolean
+          const: true
         certificateThumbprint:
           type: string
-
     SignatureResult:
       type: object
       required:
@@ -248,13 +465,13 @@ components:
           type: string
         status:
           type: string
-          enum: [signed]
+          enum:
+            - signed
         signatureId:
           type: string
         signedAt:
           type: string
           format: date-time
-
     SubmissionReceipt:
       type: object
       required:
@@ -267,19 +484,63 @@ components:
           type: string
         status:
           type: string
-          enum: [sent_to_agency]
+          enum:
+            - sent_to_agency
         gatewayReceiptId:
           type: string
         auditEventId:
           type: string
-
+    PrintDocumentRequest:
+      type: object
+      required:
+        - includeSignatureStamp
+        - includeGatewayReceipt
+        - paperFormat
+      properties:
+        includeSignatureStamp:
+          type: boolean
+        includeGatewayReceipt:
+          type: boolean
+        paperFormat:
+          type: string
+          enum:
+            - A4
+    PrintDocumentResponse:
+      type: object
+      required:
+        - draftId
+        - printJobId
+        - standard
+        - downloadUrl
+        - expiresAt
+      properties:
+        draftId:
+          type: string
+        printJobId:
+          type: string
+        standard:
+          type: string
+          enum:
+            - PDF/A-1b
+        downloadUrl:
+          type: string
+          format: uri
+        expiresAt:
+          type: string
+          format: date-time
     AuditLogList:
       type: object
       required:
         - total
+        - limit
+        - offset
         - items
       properties:
         total:
+          type: integer
+        limit:
+          type: integer
+        offset:
           type: integer
         items:
           type: array
