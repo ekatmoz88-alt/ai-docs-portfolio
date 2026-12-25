@@ -4,6 +4,11 @@ sidebar_position: 1
 title: Обзор портфолио
 ---
 
+<div className="language-switch" style={{display: 'flex', gap: '0.5rem', marginBottom: '1.5rem'}}>
+  <a className="button button--primary button--sm" href="/ai-docs-portfolio/" aria-label="Русская версия">RU</a>
+  <a className="button button--secondary button--sm" href="/ai-docs-portfolio/en/" aria-label="English version">ENG</a>
+</div>
+
 # Системный анализ, API-архитектура и верификация ИИ (AI QA)
 
 Добро пожаловать в инженерное портфолио. Здесь собраны сквозные кейсы, объединяющие **проектирование интеграций**, **Docs-as-Code** и **контроль качества генеративных моделей (LLM Verification)**.
