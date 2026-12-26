@@ -54,6 +54,7 @@ const config = {
       items: [
         { to: "/ci-cd-dashboard", label: "CI/CD Dashboard", position: "left" },
         { to: "/api-architecture/overview", label: "API & Architecture", position: "left" },
+        { to: "/api-doc-plugin/docflow-ai-sandbox-api", label: "API Reference", position: "left" },
         { href: "pathname:///ai-docs-portfolio/api-reference.html", label: "Swagger UI (OpenAPI 3.1)", position: "left" },
         { to: "/ai-qa-verification/claim-pipeline", label: "AI Verification", position: "left" },
         { to: "/codelabs/setup-docs-ci", label: "Codelabs", position: "left" },
