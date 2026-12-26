@@ -1,0 +1,1 @@
+{"parameters":[{"name":"userId","in":"path","required":true,"description":"Идентификатор пользователя в личном кабинете","schema":{"type":"string","pattern":"^USER-[0-9]+$","example":"USER-10025"}}]}

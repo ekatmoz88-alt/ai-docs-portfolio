@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["includeSignatureStamp","includeGatewayReceipt","paperFormat"],"properties":{"includeSignatureStamp":{"type":"boolean"},"includeGatewayReceipt":{"type":"boolean"},"paperFormat":{"type":"string","enum":["A4"]}},"title":"PrintDocumentRequest"}}}}}

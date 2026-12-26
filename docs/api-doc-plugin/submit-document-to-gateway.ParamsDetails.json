@@ -1,0 +1,1 @@
+{"parameters":[{"name":"draftId","in":"path","required":true,"description":"Идентификатор подписанного документа","schema":{"type":"string","example":"DRF-2026-8841"}}]}

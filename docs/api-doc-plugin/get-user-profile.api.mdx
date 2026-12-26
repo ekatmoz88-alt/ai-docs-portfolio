@@ -1,0 +1,69 @@
+---
+id: get-user-profile
+title: "Получить профиль пользователя и статус согласий"
+description: "Возвращает обезличенные метаданные субъекта из личного кабинета и флаг действующего согласия."
+sidebar_label: "Получить профиль пользователя и статус согласий"
+hide_title: true
+hide_table_of_contents: true
+api: eJzVVktv20YQ/iuLQVHYKG05Rgq0vBnOoz41sONeXDWgpbXFRCKZ5dKOKxCwpSCPxo2BokB7aXPsqYCimDFtSfRfmP1HxQwpS5bspAjQQy8SuZyZncc3800TqjKsKDfQru+BDfgLZniCXbOPHfMSO5iYlsAM32KCJ9jD1DzHBAc4MK8wEdin79jBY+xcHJoD08a35idM8Iw+CkzxRBS6A8zwHWYCz7CDbzHFQW5BYCrMU+xhB98JPMYET82BaWHXtM1r8xIT1jIHrN7DjjnA1BzNgwV+IJVD3q9UwYZtqddDqe4pf8utS7BAO9sh2Buw7Gy6ntTic3HLr0QN6ekQyhaEshIpV++BvdGEb5ciXVukn2W/KkmrOpS1lXSqUI7LFgSOchpSSxWykuc0JNgQhVKtVMECl9IYOLoGFij5OHKVrIKtVSStyVz/zoEOTAtT8xRTyolpYWb2BZ5jhj1ziCeYYZePE+yZI4Hd8Uz2J/OYgAVhpSYbDthN0HsBuRZq5XrbQJ5rLRVd/cP62u3VuY2Fua/LX3wGFsgnTiOokzB/uLGwsPglxBStkmHge6EMyeDiwgL9TYTxxuxjxgH0zOH1rpu2OcBzTMwL8n0o184BBRZUfE9LT9MFThDU3QpXtfQwpFua02H5mw9lRV/K8saoDE6l4keeXtOOjsLceig9fVc5npbV0cF3UoUUB2lod0cuS6XdLbpchstkgVASKEKZdvMsFHdMJTievPWKEkgvapCfO1K5W66sPggdr7rpPwELIm94COV4yuGRrU3fr0vHg3gqhqs9ujqqkazrabktFcSxBdrVOQpGPbRaAADimCRuLty4AgJ/YDLetJgWVT/kmXAqCNZ4RoUW3GRicX4B2NrNTwcUYZ5+OniaNxKH0JC65hejIMd8DWwoUdHCUjOvXVwKLgZEKNXOsJcjVQcbaloHoV0qFU0x7yuq3ISPv2KCfcxwQBHztHyGKb2TQ+QcIf0AM+7U1DzDjphZy2s9C/HY5FkjXOfAmpw/I6g79AEs2Kr7uyxKB75yf+QeGUpfOly/LpYSWysNhXlI+o/kRxVYiOeLH+T+TkxHG/AvLs4AU6rM+VgZjyya6hmemTaRBg+9DLtWnqfnXFWaaKfEApnZx755RZyAKSOKTlJ6zVh+mO5TqsuFE7vK1ZQt/I1YxOybNp7QfCTaOGOCym98xy5eWKHR9JxfWYDnMAuafUywaw7Na/YkMy0OqYNdtopdYV5gz7zGE8qKu+05OlLSpidmUvMqhywTIGEYU8oIYZhhkg05je6mnjkgX3/GXs6cLDsossJNcIznLJVyL8bENVs+w6Ro21t+5U7d3xVLK6LAmli6twIWjZt8QsCNeWq9KTj/eSXDn4rV22v3yYbgpAxyqJN34qs5xv+xaed9PnSTyLk1XsTpstM6kTE4WlwdYY6wyxf2Bds/4X7uDaFEPJfxXElMq5gwSZ4afkt5EcH35IxYWpm7VOEcPBn2rQKRbGaf4znlymMvP+Sjvpj5Jmo4nliVO67cnbWuqV7u7HjtSPdfVU/M4N/4ZtaiqZjk8MYu2aMdqEAUdviV3aIE9vOwLYHvTZuh2mG3+wI7po3HPHF5ixo1FCP33q07paX575kuAj/UDYd5otha8M0FCaekcLlpPzR7U8Ee0TVtquClzSxvzHGENUf0/j/cMYsxrOUTXQrqjsvZZLJoFgSTbx60aNgXK8iQY8oW1PxQk1CzuemEcl3V45iOH0dS0epZtmDHUa6zSV280YSqG9JzFewtpx5OLo7juZxZLZafWfEfrZNXxl4cOt4eDRenHtEbWPBI7o124ZjWmJp0qlJxVPnHpUpFBnpMbWrZI3a8YPG7t+/TbhZRkqf5sHgg61e6dJmhxARXiImhPfSfGQ5i6xqjH6fI3IxTqcgwvD/k1k+wN87Rhc1I1z5o7NIO8KBCm8FQd5tWyQesFZfjOP4HG50CMw==
+sidebar_class_name: "get api-method"
+info_path: api-doc-plugin/docflow-ai-sandbox-api
+custom_edit_url: null
+---
+
+import MethodEndpoint from "@theme/ApiExplorer/MethodEndpoint";
+import ParamsDetails from "@theme/ParamsDetails";
+import RequestSchema from "@theme/RequestSchema";
+import StatusCodes from "@theme/StatusCodes";
+import OperationTabs from "@theme/OperationTabs";
+import TabItem from "@theme/TabItem";
+import Heading from "@theme/Heading";
+import Translate from "@docusaurus/Translate";
+
+<Heading
+  as={"h1"}
+  className={"openapi__heading"}
+  children={"Получить профиль пользователя и статус согласий"}
+>
+</Heading>
+
+<MethodEndpoint
+  method={"get"}
+  path={"/users/{userId}/profile"}
+  context={"endpoint"}
+>
+  
+</MethodEndpoint>
+
+
+
+Возвращает обезличенные метаданные субъекта из личного кабинета и флаг действующего согласия.
+
+<Heading
+  id={"request"}
+  as={"h2"}
+  className={"openapi-tabs__heading"}
+>
+  <Translate id="theme.openapi.request.title">Request</Translate>
+</Heading>
+
+<ParamsDetails
+  {...require("./get-user-profile.ParamsDetails.json")}
+>
+  
+</ParamsDetails>
+
+<RequestSchema
+  {...require("./get-user-profile.RequestSchema.json")}
+>
+  
+</RequestSchema>
+
+<StatusCodes
+  {...require("./get-user-profile.StatusCodes.json")}
+>
+  
+</StatusCodes>
+
+
+      

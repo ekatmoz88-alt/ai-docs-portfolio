@@ -1,0 +1,1 @@
+{"title":"Body","body":{"required":true,"content":{"application/json":{"schema":{"type":"object","required":["userConfirmed","certificateThumbprint"],"properties":{"userConfirmed":{"type":"boolean","const":true},"certificateThumbprint":{"type":"string"}},"title":"SignDocumentRequest"}}}}}
