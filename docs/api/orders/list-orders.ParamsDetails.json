@@ -1,0 +1,1 @@
+{"parameters":[{"name":"limit","in":"query","required":false,"description":"Maximum number of orders to return (1–100).","schema":{"type":"integer","minimum":1,"maximum":100,"default":50}},{"name":"offset","in":"query","required":false,"description":"Number of orders to skip.","schema":{"type":"integer","minimum":0,"default":0}}]}
