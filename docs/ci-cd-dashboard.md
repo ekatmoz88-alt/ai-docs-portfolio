@@ -4,9 +4,11 @@ title: "CI/CD & AI QA Dashboard"
 slug: /ci-cd-dashboard
 ---
 
+import QualityMetrics from '@site/src/components/QualityMetrics';
+
 # CI/CD & AI QA Dashboard
 
-A compact overview of the documentation quality pipeline in this repository. The dashboard describes configured checks and links to their implementation. The workflow badge below reports GitHub Actions status; the other figures describe repository configuration, not live production telemetry.
+A compact overview of the documentation quality pipeline in this repository. The workflow badge reports GitHub Actions status; the metric cards summarize checks configured in the current repository.
 
 ## Workflow status
 
@@ -14,14 +16,9 @@ A compact overview of the documentation quality pipeline in this repository. The
 
 [Open workflow runs](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml)
 
-## Pipeline at a glance
+## Quality metrics
 
-| Component | Configured scope | Source |
-|---|---|---|
-| API contract linting | Spectral CLI `^6.17.1`; 4 error-level rules and one disabled rule | [`.spectral.yaml`](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/.spectral.yaml) |
-| AI QA validator | 7 deterministic tests using synthetic fixtures | [`tests/test_ai_claims.py`](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/tests/test_ai_claims.py) |
-| Documentation build | Docusaurus; strict broken-link handling | [`docusaurus.config.js`](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/docusaurus.config.js) |
-| CI/CD workflow | 2 jobs: quality gate/build and deployment | [`deploy-docs.yml`](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/.github/workflows/deploy-docs.yml) |
+<QualityMetrics />
 
 ## Pipeline flow
 
@@ -41,11 +38,12 @@ flowchart TD
 ## Verification layers
 
 <details>
-<summary>OpenAPI contract — Spectral</summary>
+<summary>OpenAPI contracts — Spectral</summary>
 
-- Checks the specification against the configured Spectral rules.
+- Checks both OpenAPI specifications against the configured Spectral rules.
+- Enforces four error-level rules: operation description, operation ID, operation tags, and valid schema examples.
 - Does not call the API server or validate runtime behavior.
-- Specification: [`specs/docflow-api.yaml`](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/docflow-api.yaml).
+- Specifications: [DocFlow API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/docflow-api.yaml) and [Orders API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/orders-api.yaml).
 
 </details>
 
@@ -91,4 +89,4 @@ flowchart TD
 - [Open the published documentation site](https://ekatmoz88-alt.github.io/ai-docs-portfolio/)
 - [Open the GitHub repository](https://github.com/ekatmoz88-alt/ai-docs-portfolio)
 
-> **Evidence boundary:** this page reports the checks defined in repository files. A green workflow badge is evidence of a successful workflow run; it is not evidence that a production LLM or API is running.
+> **Evidence boundary:** this page reports checks defined in repository files. A green workflow badge is evidence of a successful workflow run; it is not evidence that a production LLM or API is running.
