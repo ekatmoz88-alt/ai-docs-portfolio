@@ -47,6 +47,59 @@ title: Consent Registry & Audit API
 
 Ошибки оформляются как `application/problem+json` по RFC 9457. Все серверы, URL и ссылки на типы проблем в этой демонстрационной спецификации используют домен `https://example.org`.
 
+## Sequence Diagram: End-to-End Consent Lifecycle
+
+Диаграмма показывает полный путь от проверки квоты до чтения аудиторских данных. Все идентификаторы и хэши в ней синтетические; исходные персональные данные не попадают в постоянное хранилище.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Browser as Browser / Client
+    participant API as Consent Registry API
+    participant Quota as Quota Service
+    participant Store as Consent Record Store
+    participant Audit as Audit Export API
+
+    rect rgb(235, 245, 255)
+        Note over Browser,Quota: Phase 1 — Quota Admission
+        Browser->>API: POST /api/v2/projects/{projectId}/pageviews
+        Note right of Browser: page_url = https://example.org
+        API->>Quota: Проверить квоту и event_id
+        Quota-->>API: Допуск выдан; grant_id = grant-demo-001
+        API-->>Browser: 201 Created + grant_id (одноразовый)
+    end
+
+    rect rgb(235, 250, 240)
+        Note over Browser,Store: Phase 2 — Consent Persistence
+        Browser->>API: POST /api/v2/projects/{projectId}/consents<br/>grant_id = grant-demo-001
+        API->>Quota: Проверить grant_id и пометить использованным
+        Quota-->>API: grant_id подтверждён; повторное использование запрещено
+        Note over API: Замаскировать IP: 192.168.0.0
+        Note over API: Вычислить HMAC user_hash из временных входных ПДн
+        Note over API: Исходные ПДн не сохранять
+        API->>Store: Сохранить метаданные согласия и UF_HASH = sha256:demo-a91c
+        Note right of Store: user_hash = hmac:demo-7f2b вычислен для контроля<br/>Исходные ПДн не сохраняются
+        Store-->>API: Запись сохранена
+        API-->>Browser: 201 Created + hash = sha256:demo-a91c
+        API-->>Browser: Set-Cookie: consent_receipt_hash=sha256:demo-a91c
+    end
+
+    rect rgb(250, 245, 235)
+        Note over Browser,Audit: Phase 3 — Audit & Export
+        Browser->>Audit: GET /api/v2/projects/{projectId}/consents/sha256:demo-a91c
+        Note right of Browser: Authorization: Bearer <JWT>
+        Audit->>Store: Найти запись по UF_HASH
+        Store-->>Audit: Одна запись согласия
+        Audit-->>Browser: 200 OK — плоский JSON-объект записи
+
+        Browser->>Audit: GET /api/v2/projects/{projectId}/consents
+        Note right of Browser: Authorization: Bearer <JWT>
+        Audit->>Store: Получить доступные записи проекта
+        Store-->>Audit: Список записей
+        Audit-->>Browser: 200 OK — {count, items[]}
+    end
+```
+
 ## Границы хранения данных
 
 Контракт демонстрирует хранение доказательства факта согласия и технических метаданных. Для `personal_data` контактные поля в запросе являются временными входными значениями и должны быть удалены после указанного срока взаимодействия; исходные значения не включаются в сохраняемую запись. `user_hash` не позволяет трактовать запись как хранилище персональных данных.
