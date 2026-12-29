@@ -9,6 +9,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "Cabinet & Documents",
+      collapsed: true,
       items: [
         {
           type: "doc",
@@ -27,6 +28,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "AI Document Generator",
+      collapsed: true,
       items: [
         {
           type: "doc",
@@ -39,6 +41,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "Human Review",
+      collapsed: true,
       items: [
         {
           type: "doc",
@@ -51,6 +54,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "Digital Signature",
+      collapsed: false,
       items: [
         {
           type: "doc",
@@ -63,6 +67,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "Gov Gateway & Audit",
+      collapsed: true,
       items: [
         {
           type: "doc",
@@ -81,6 +86,7 @@ const sidebar: SidebarsConfig = {
     {
       type: "category",
       label: "Print & Export",
+      collapsed: true,
       items: [
         {
           type: "doc",
