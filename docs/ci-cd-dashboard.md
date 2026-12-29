@@ -40,10 +40,10 @@ flowchart TD
 <details>
 <summary>OpenAPI contracts — Spectral</summary>
 
-- Checks both OpenAPI specifications against the configured Spectral rules.
+- Checks all three OpenAPI specifications against the configured Spectral rules.
 - Enforces four error-level rules: operation description, operation ID, operation tags, and valid schema examples.
 - Does not call the API server or validate runtime behavior.
-- Specifications: [DocFlow API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/docflow-api.yaml) and [Orders API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/orders-api.yaml).
+- Specifications: [DocFlow API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/docflow-api.yaml), [Orders API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/orders-api.yaml), and [Consent Registry & Audit API](https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/specs/consent-registry-api.yaml).
 
 </details>
 
@@ -79,6 +79,7 @@ flowchart TD
 
 - [DocFlow AI Sandbox API Reference](/api-doc-plugin/docflow-ai-sandbox-api)
 - [Orders API Reference](/api/orders/orders-api)
+- [Consent Registry & Audit API Reference](/api/consent-registry/consent-registry-audit-api)
 - [Russian Codelab: Docs-as-Code & AI QA CI/CD](/codelabs/setup-docs-ci)
 - [English Codelab: Docs-as-Code & AI QA CI/CD](/codelabs/setup-docs-ci-en)
 - [AI QA claim validation methodology](/ai-qa-verification/claim-pipeline)

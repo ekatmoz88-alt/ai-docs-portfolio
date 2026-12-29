@@ -1,6 +1,7 @@
 // @ts-check
 const docflowSidebar = require('./docs/api-doc-plugin/sidebar.ts');
 const ordersSidebar = require('./docs/api/orders/sidebar.ts');
+const consentRegistrySidebar = require('./docs/api/consent-registry/sidebar.ts');
 
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 const sidebars = {
@@ -24,6 +25,12 @@ const sidebars = {
       label: 'Orders API',
       collapsed: true,
       items: ordersSidebar.default || ordersSidebar,
+    },
+    {
+      type: 'category',
+      label: 'Consent Registry & Audit API',
+      collapsed: true,
+      items: consentRegistrySidebar.default || consentRegistrySidebar,
     },
     {
       type: 'category',

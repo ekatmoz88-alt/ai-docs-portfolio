@@ -8,6 +8,7 @@ DOCS_DIR = ROOT / "docs"
 API_DOCS = {
     ROOT / "specs" / "docflow-api.yaml": ROOT / "docs" / "api-doc-plugin",
     ROOT / "specs" / "orders-api.yaml": ROOT / "docs" / "api" / "orders",
+    ROOT / "specs" / "consent-registry-api.yaml": ROOT / "docs" / "api" / "consent-registry",
 }
 
 

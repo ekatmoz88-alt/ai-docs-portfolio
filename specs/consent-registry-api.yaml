@@ -1,0 +1,552 @@
+openapi: 3.1.0
+info:
+  title: Consent Registry & Audit API
+  version: 1.0.0
+  summary: Two-step quota admission and consent receipt registry with audit export.
+  description: |
+    An anonymized API contract for a consent lifecycle that separates quota
+    admission from consent persistence. A pageview grant is issued first;
+    the short-lived, single-use grant is then exchanged for a consent receipt.
+    The service stores consent evidence and metadata, not submitted personal
+    data values. For personal-data consent, user_hash is a control HMAC only.
+servers:
+  - url: https://example.org
+    description: Anonymized API server.
+tags:
+  - name: Quota & Admission
+    description: Reserve quota and obtain a short-lived, single-use grant.
+  - name: Consents
+    description: Persist a consent receipt using a valid pageview grant.
+  - name: Audit & Export
+    description: Retrieve an individual receipt or export project audit records.
+paths:
+  /api/v2/projects/{projectId}/pageviews:
+    post:
+      tags: [Quota & Admission]
+      operationId: createPageviewGrant
+      summary: Register a pageview and issue a quota grant
+      description: |
+        Performs quota admission for one pageview. The event_id makes retries
+        idempotent. A successful response contains a short-lived, single-use
+        grant_id that must be supplied to the consent creation operation.
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageviewRequest'
+            example:
+              event_id: 550e8400-e29b-41d4-a716-446655440000
+              source: cdn
+      responses:
+        '200':
+          description: Pageview admission was evaluated and a grant was issued or replayed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageviewGrantResponse'
+              example:
+                success: true
+                data:
+                  event_id: 550e8400-e29b-41d4-a716-446655440000
+                  accepted: true
+                  recorded: true
+                  duplicate: false
+                  grant_id: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                  grant_expires_at: '2026-12-29T19:30:00Z'
+                  usage:
+                    base_limit: 10000
+                    grace_limit: 1000
+                    effective_limit: 11000
+                    used_views: 125
+                    remaining_views: 10875
+                  policy:
+                    banner_enabled: true
+                    cloud_enabled: true
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v2/projects/{projectId}/consents:
+    post:
+      tags: [Consents]
+      operationId: createConsentRecord
+      summary: Create a consent receipt
+      description: |
+        Exchanges a valid, unexpired, single-use pageview grant for a consent
+        receipt. Cookie consent records contain category choices. Personal-data
+        consent accepts temporary contact inputs for the consent interaction,
+        but the service does not retain the submitted personal-data values.
+        The returned user_hash is a control HMAC and is not the receipt ID.
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: '#/components/schemas/CookieConsentRequest'
+                - $ref: '#/components/schemas/PersonalDataConsentRequest'
+              discriminator:
+                propertyName: type
+                mapping:
+                  cookie: '#/components/schemas/CookieConsentRequest'
+                  personal_data: '#/components/schemas/PersonalDataConsentRequest'
+            examples:
+              cookie:
+                summary: Cookie category choices
+                value:
+                  grant_id: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                  type: cookie
+                  data:
+                    necessary: true
+                    statistic: false
+                    marketing: false
+              personalData:
+                summary: Personal-data processing consent with temporary contact details
+                value:
+                  grant_id: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                  type: personal_data
+                  data:
+                    processing_purpose: Respond to a service request
+                    contact_email: person@example.org
+                    contact_phone: '+12025550123'
+                    contact_expires_at: '2026-12-30T00:00:00Z'
+      responses:
+        '201':
+          description: Consent receipt was created.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/CookieConsentCreated'
+                  - $ref: '#/components/schemas/PersonalDataConsentCreated'
+              examples:
+                cookie:
+                  summary: Cookie consent receipt
+                  value:
+                    success: true
+                    data:
+                      hash: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                personalData:
+                  summary: Personal-data consent receipt and control HMAC
+                  value:
+                    success: true
+                    data:
+                      hash: c8e5b2d0f9a314567890abcdef0123456789abcdef0123456789abcdef012345
+                      user_hash: d9f6c3e1a0b425678901abcdef0123456789abcdef0123456789abcdef012345
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    get:
+      tags: [Audit & Export]
+      operationId: exportProjectConsents
+      summary: Export all consent records for a project
+      description: Returns a complete audit export with a count and an array of flat consent records.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+      responses:
+        '200':
+          description: Project consent records were exported.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentExport'
+              example:
+                count: 1
+                items:
+                  - UF_DATE: '2026-12-29T18:25:00Z'
+                    UF_IP: 192.168.0.0
+                    UF_USER_AGENT: ExampleBrowser/1.0
+                    UF_HASH: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                    UF_CONSENT:
+                      necessary: true
+                      statistic: false
+                      marketing: false
+                    UF_TYPE: cookie
+                    UF_URL: https://example.org
+                    UF_AGREEMENT_VERSION: '2026-12'
+                    UF_AGREEMENT_HASH: e0a7d4f2b1c536789012abcdef0123456789abcdef0123456789abcdef012345
+                    UF_STORAGE_MONTHS: 12
+                    UF_EXPIRES_AT: '2027-12-29T18:25:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v2/projects/{projectId}/consents/{hash}:
+    get:
+      tags: [Audit & Export]
+      operationId: getConsentByHash
+      summary: Retrieve a consent record by receipt hash
+      description: |
+        Returns one flat audit record. hash identifies the consent receipt;
+        it is not the user_hash control HMAC. The browser receipt cookie name
+        is consent_receipt_hash.
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/ReceiptHash'
+      responses:
+        '200':
+          description: The consent record was found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentRecord'
+              example:
+                UF_DATE: '2026-12-29T18:25:00Z'
+                UF_IP: 192.168.0.0
+                UF_USER_AGENT: ExampleBrowser/1.0
+                UF_HASH: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+                UF_CONSENT:
+                  necessary: true
+                  statistic: false
+                  marketing: false
+                UF_TYPE: cookie
+                UF_URL: https://example.org
+                UF_AGREEMENT_VERSION: '2026-12'
+                UF_AGREEMENT_HASH: e0a7d4f2b1c536789012abcdef0123456789abcdef0123456789abcdef012345
+                UF_STORAGE_MONTHS: 12
+                UF_EXPIRES_AT: '2027-12-29T18:25:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token supplied in the Authorization header.
+  parameters:
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      description: Anonymized project identifier.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 64
+      example: project-demo
+    ReceiptHash:
+      name: hash
+      in: path
+      required: true
+      description: 64-character hexadecimal consent receipt identifier (UF_HASH).
+      schema:
+        type: string
+        pattern: '^[0-9a-f]{64}$'
+      example: b7f4a1c9e8d203456789abcdef0123456789abcdef0123456789abcdef012345
+  schemas:
+    PageviewRequest:
+      type: object
+      additionalProperties: false
+      required: [event_id, source]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+          pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+          description: UUID v4 idempotency key for this pageview event.
+          example: 550e8400-e29b-41d4-a716-446655440000
+        source:
+          type: string
+          const: cdn
+          description: Pageview source.
+    PageviewGrantResponse:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          additionalProperties: false
+          required: [event_id, accepted, recorded, duplicate, grant_id, grant_expires_at, usage, policy]
+          properties:
+            event_id:
+              type: string
+              format: uuid
+            accepted:
+              type: boolean
+            recorded:
+              type: boolean
+            duplicate:
+              type: boolean
+            grant_id:
+              type: string
+              pattern: '^[0-9a-f]{64}$'
+              description: One-time grant identifier; expires at grant_expires_at.
+            grant_expires_at:
+              type: string
+              format: date-time
+            usage:
+              $ref: '#/components/schemas/QuotaUsage'
+            policy:
+              $ref: '#/components/schemas/ProjectPolicy'
+    QuotaUsage:
+      type: object
+      additionalProperties: false
+      required: [base_limit, grace_limit, effective_limit, used_views, remaining_views]
+      properties:
+        base_limit:
+          type: integer
+          minimum: 0
+        grace_limit:
+          type: integer
+          minimum: 0
+        effective_limit:
+          type: integer
+          minimum: 0
+        used_views:
+          type: integer
+          minimum: 0
+        remaining_views:
+          type: integer
+          minimum: 0
+    ProjectPolicy:
+      type: object
+      additionalProperties: false
+      required: [banner_enabled, cloud_enabled]
+      properties:
+        banner_enabled:
+          type: boolean
+        cloud_enabled:
+          type: boolean
+    CookieConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [grant_id, type, data]
+      properties:
+        grant_id:
+          $ref: '#/components/schemas/GrantId'
+        type:
+          type: string
+          const: cookie
+        data:
+          $ref: '#/components/schemas/CookieConsentData'
+    CookieConsentData:
+      type: object
+      additionalProperties: false
+      required: [necessary, statistic, marketing]
+      properties:
+        necessary:
+          type: boolean
+        statistic:
+          type: boolean
+        marketing:
+          type: boolean
+    PersonalDataConsentRequest:
+      type: object
+      additionalProperties: false
+      required: [grant_id, type, data]
+      properties:
+        grant_id:
+          $ref: '#/components/schemas/GrantId'
+        type:
+          type: string
+          const: personal_data
+        data:
+          $ref: '#/components/schemas/PersonalDataConsentData'
+    PersonalDataConsentData:
+      type: object
+      additionalProperties: false
+      required: [processing_purpose, contact_expires_at]
+      properties:
+        processing_purpose:
+          type: string
+          minLength: 1
+          maxLength: 500
+        contact_email:
+          type: [string, 'null']
+          format: email
+          description: Temporary contact input; not persisted as a personal-data value.
+        contact_phone:
+          type: [string, 'null']
+          description: Temporary contact input; not persisted as a personal-data value.
+        contact_expires_at:
+          type: string
+          format: date-time
+          description: Deadline after which temporary contact inputs must be discarded.
+    PersonalDataConsentEvidence:
+      type: object
+      additionalProperties: false
+      required: [processing_purpose]
+      properties:
+        processing_purpose:
+          type: string
+          description: Purpose of processing; temporary contact values are excluded from the stored record.
+    GrantId:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: Short-lived, single-use pageview grant identifier.
+    CookieConsentCreated:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          additionalProperties: false
+          required: [hash]
+          properties:
+            hash:
+              $ref: '#/components/schemas/ReceiptHashValue'
+    PersonalDataConsentCreated:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          additionalProperties: false
+          required: [hash, user_hash]
+          properties:
+            hash:
+              $ref: '#/components/schemas/ReceiptHashValue'
+            user_hash:
+              type: string
+              pattern: '^[0-9a-f]{64}$'
+              description: Control HMAC of submitted personal-data inputs; original values are not stored.
+    ReceiptHashValue:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+      description: Unique identifier of the stored consent receipt (UF_HASH).
+    ConsentRecord:
+      type: object
+      additionalProperties: false
+      required: [UF_DATE, UF_IP, UF_USER_AGENT, UF_HASH, UF_CONSENT, UF_TYPE, UF_URL, UF_AGREEMENT_VERSION, UF_AGREEMENT_HASH, UF_STORAGE_MONTHS, UF_EXPIRES_AT]
+      properties:
+        UF_DATE:
+          type: string
+          format: date-time
+        UF_IP:
+          type: string
+          const: 192.168.0.0
+          description: Anonymized/masked IP address.
+        UF_USER_AGENT:
+          type: string
+        UF_HASH:
+          $ref: '#/components/schemas/ReceiptHashValue'
+        UF_CONSENT:
+          description: Cookie category choices or the consent parameters for personal-data processing.
+          oneOf:
+            - $ref: '#/components/schemas/CookieConsentData'
+            - $ref: '#/components/schemas/PersonalDataConsentEvidence'
+        UF_TYPE:
+          type: string
+          enum: [cookie, personal_data]
+        UF_URL:
+          type: string
+          format: uri
+          const: https://example.org
+        UF_AGREEMENT_VERSION:
+          type: string
+        UF_AGREEMENT_HASH:
+          type: string
+          pattern: '^[0-9a-f]{64}$'
+        UF_STORAGE_MONTHS:
+          type: integer
+          const: 12
+        UF_EXPIRES_AT:
+          type: string
+          format: date-time
+    ConsentExport:
+      type: object
+      additionalProperties: false
+      required: [count, items]
+      properties:
+        count:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRecord'
+    ProblemDetails:
+      type: object
+      description: RFC 9457 problem details.
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          description: Problem type URI.
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+      additionalProperties: true
+  responses:
+    BadRequest:
+      description: The request is invalid or cannot be processed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://example.org/problems/bad-request
+            title: Bad Request
+            status: 400
+            detail: The request payload or identifier is invalid.
+    Unauthorized:
+      description: A valid JWT bearer token is required.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://example.org/problems/unauthorized
+            title: Unauthorized
+            status: 401
+            detail: Authentication is required.
+    Forbidden:
+      description: The caller is not allowed to perform this operation or the grant is invalid.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://example.org/problems/forbidden
+            title: Forbidden
+            status: 403
+            detail: The operation is not permitted for this project or grant.
+    NotFound:
+      description: The requested consent receipt does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+          example:
+            type: https://example.org/problems/not-found
+            title: Not Found
+            status: 404
+            detail: No consent record was found for the supplied hash.

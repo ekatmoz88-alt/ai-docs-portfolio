@@ -9,10 +9,14 @@
 
 ## Структура репозитория
 
+В репозитории поддерживаются **3 спецификации OpenAPI 3.1**: DocFlow AI Sandbox API, Orders API и Consent Registry & Audit API.
+
+
 - **[`docs/api-architecture/overview.md`](docs/api-architecture/overview.md)** — архитектура 8-модульного портала электронного документооборота, границы доверия, C4- и Sequence-диаграммы (Mermaid).
 - **[`specs/docflow-api.yaml`](specs/docflow-api.yaml)** — обезличенный контракт REST API (OpenAPI 3.1, OAuth 2.0) для сценария генерации, проверки человеком (Human-in-the-Loop), подписания ЭП и отправки документа в тестовый шлюз.
 - **[`specs/orders-api.yaml`](specs/orders-api.yaml)** — OpenAPI 3.1 спецификация сервиса управления заказами (стандартизированные ошибки RFC 9457, аутентификация по токенам доступа).
-- **[`docs/api-doc-plugin/`](docs/api-doc-plugin/)** — интерактивный справочник эндпоинтов Orders API и Docflow API с бейджами HTTP-методов (`docusaurus-plugin-openapi-docs`).
+- **[specs/consent-registry-api.yaml](specs/consent-registry-api.yaml)** — обезличенный OpenAPI 3.1 контракт двухшагового квотирования, фиксации согласий и аудиторской выгрузки.
+- **[docs/api-doc-plugin/](docs/api-doc-plugin/)** и **[docs/api/](docs/api/)** — интерактивные справочники DocFlow AI Sandbox API, Orders API и Consent Registry & Audit API с бейджами HTTP-методов (docusaurus-plugin-openapi-docs).
 - **[`docs/ai-qa-verification/claim-pipeline.md`](docs/ai-qa-verification/claim-pipeline.md)** — методика оценки достоверности извлечения фактов (Faithfulness) и классификация дефектов галлюцинаций.
 - **Автотесты (`pytest`):**
   - **[`tests/test_ai_claims.py`](tests/test_ai_claims.py)** — детерминированные регрессионные тесты, реализующие **fail-closed** шлюз валидации черновиков ИИ.

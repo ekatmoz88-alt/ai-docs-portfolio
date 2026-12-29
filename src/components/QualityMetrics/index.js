@@ -3,16 +3,16 @@ import styles from './styles.module.css';
 
 const metrics = [
   {
-    value: '13',
+    value: '14',
     label: 'pytest checks',
-    detail: '13 тестов собрано в текущем наборе tests/. Они проверяют AI QA-валидатор, целостность документации и OpenAPI-контракты.',
+    detail: '14 тестов собрано в текущем наборе tests/. Они проверяют AI QA-валидатор, целостность документации и OpenAPI-контракты.',
     source: 'https://github.com/ekatmoz88-alt/ai-docs-portfolio/tree/main/tests',
     sourceLabel: 'Открыть тесты',
   },
   {
-    value: '2',
+    value: '3',
     label: 'OpenAPI specs',
-    detail: 'В репозитории находятся две спецификации: DocFlow API и Orders API. Обе проходят линтинг Spectral в CI.',
+    detail: 'В репозитории находятся три спецификации: DocFlow AI Sandbox API, Orders API и Consent Registry & Audit API. Контракты проходят линтинг Spectral в CI.',
     source: 'https://github.com/ekatmoz88-alt/ai-docs-portfolio/tree/main/specs',
     sourceLabel: 'Открыть спецификации',
   },
