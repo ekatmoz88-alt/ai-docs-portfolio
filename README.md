@@ -1,6 +1,6 @@
 # Systems Architecture, API & AI QA Portfolio
 
-[![Docs & AI QA Quality Gate](https://github.com)](https://github.com)
+[![Docs & AI QA Quality Gate](https://github.com/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/actions/workflows/deploy-docs.yml)
 [![Live Portal](https://shields.io)](https://github.io)
 
 Инженерное портфолио, объединяющее **системный анализ**, **документацию как код (Docs-as-Code)** и **верификацию генеративных моделей (AI QA)**.
