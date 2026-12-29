@@ -1,6 +1,7 @@
 ---
 sidebar_position: 2
 title: "Codelab: Docs-as-Code & AI QA CI/CD"
+sidebar_label: "Codelab: Docs-as-Code & AI QA (EN)"
 slug: /codelabs/setup-docs-ci-en
 ---
 

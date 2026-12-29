@@ -10,7 +10,7 @@ A compact overview of the documentation quality pipeline in this repository. The
 
 ## Workflow status
 
-[![Docs & AI QA Quality Gate](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml/badge.svg?branch=main)](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml)
+[![Docs & AI QA Quality Gate](https://img.shields.io/github/actions/workflow/status/ekatmoz88-alt/ai-docs-portfolio/deploy-docs.yml?branch=main&label=Docs%20%26%20AI%20QA%20Quality%20Gate)](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml)
 
 [Open workflow runs](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml)
 
@@ -79,6 +79,8 @@ flowchart TD
 
 ## Project documentation
 
+- [DocFlow AI Sandbox API Reference](/api-doc-plugin/docflow-ai-sandbox-api)
+- [Orders API Reference](/api/orders/orders-api)
 - [Russian Codelab: Docs-as-Code & AI QA CI/CD](/codelabs/setup-docs-ci)
 - [English Codelab: Docs-as-Code & AI QA CI/CD](/codelabs/setup-docs-ci-en)
 - [AI QA claim validation methodology](/ai-qa-verification/claim-pipeline)

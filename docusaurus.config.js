@@ -2,7 +2,7 @@
 const config = {
   title: "Systems Architecture & AI QA Portfolio",
   tagline: "Docs-as-Code, API Contracts & LLM Verification",
-  url: "https://github.io",
+  url: "https://ekatmoz88-alt.github.io",
   baseUrl: "/ai-docs-portfolio/",
   organizationName: "ekatmoz88-alt",
   projectName: "ai-docs-portfolio",
