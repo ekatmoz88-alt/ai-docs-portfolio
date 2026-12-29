@@ -1,11 +1,11 @@
 # Systems Architecture, API & AI QA Portfolio
 
-[![Docs & AI QA Quality Gate](https://github.com/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/actions/workflows/deploy-docs.yml)
-[![Live Portal](https://shields.io)](https://github.io)
+[![Docs & AI QA Quality Gate](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml)
+[![Live Portal](https://img.shields.io/github/actions/workflow/status/ekatmoz88-alt/ai-docs-portfolio/deploy-docs.yml?branch=main&label=Live%20Portal)](https://ekatmoz88-alt.github.io/ai-docs-portfolio/)
 
 Инженерное портфолио, объединяющее **системный анализ**, **документацию как код (Docs-as-Code)** и **верификацию генеративных моделей (AI QA)**.
 
-🌐 **Живой портал документации:** [ekatmoz88-alt.github.io/ai-docs-portfolio](https://github.io)
+🌐 **Живой портал документации:** [ekatmoz88-alt.github.io/ai-docs-portfolio](https://ekatmoz88-alt.github.io/ai-docs-portfolio/)
 
 ## Структура репозитория
 

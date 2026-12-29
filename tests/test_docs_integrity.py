@@ -36,3 +36,19 @@ def test_no_broken_relative_markdown_links():
                 continue
             target = (md_file.parent / link).resolve()
             assert target.exists(), f"Broken relative link '{link}' in {md_file}"
+
+
+def test_readme_public_badges_and_portal_use_repository_urls():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    expected_urls = (
+        "https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml/badge.svg",
+        "https://github.com/ekatmoz88-alt/ai-docs-portfolio/actions/workflows/deploy-docs.yml",
+        "https://img.shields.io/github/actions/workflow/status/ekatmoz88-alt/ai-docs-portfolio/deploy-docs.yml?branch=main&label=Live%20Portal",
+        "https://ekatmoz88-alt.github.io/ai-docs-portfolio/",
+    )
+    for url in expected_urls:
+        assert url in readme, f"README.md is missing expected public URL: {url}"
+
+    forbidden_placeholders = ("https://shields.io", "https://github.io", "https://github.com/actions/")
+    for placeholder in forbidden_placeholders:
+        assert placeholder not in readme, f"README.md contains placeholder URL: {placeholder}"
