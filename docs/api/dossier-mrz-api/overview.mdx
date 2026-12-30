@@ -1,0 +1,101 @@
+---
+title: "Dossier MRZ API"
+description: "A demonstration API for validating dossier eligibility under Regulation No. 540 and generating a TD3 machine-readable zone."
+sidebar_label: Overview
+sidebar_position: 0
+---
+
+# Dossier MRZ API
+
+The Dossier MRZ API demonstrates how a dossier eligibility check can be combined with deterministic TD3 MRZ generation. It keeps two responsibilities separate:
+
+- **Regulation validation** checks the dossier category, submission channel, application date, and age-related conditions.
+- **MRZ generation** builds the two-line TD3 value only after the dossier passes the eligibility checks.
+
+This is a portfolio demonstration of API design and regulatory-rule traceability. It is not a statement that the implementation is an official government service or a substitute for the complete, authoritative text of the regulation.
+
+## Endpoint
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/dossier/validate-and-mrz` | Validate dossier eligibility and, when valid, generate a TD3 MRZ. |
+
+The request model is designed to extend the existing MRZ request contract. It adds:
+
+- `category` — dossier category identifier;
+- `channel` — submission channel;
+- `application_date` — the date used for age and eligibility calculations.
+
+Category and channel values are represented by constrained types, so unsupported values are rejected during request validation rather than being passed to the business-rule validator.
+
+## Validation flow
+
+1. Validate the request shape and the allowed category/channel identifiers.
+2. Calculate completed years of age on `application_date`.
+3. Apply the age threshold associated with the selected category.
+4. Check whether the selected submission channel is allowed for that category.
+5. Generate the TD3 MRZ only when the dossier is eligible.
+
+The age calculation uses completed calendar years, including a month-and-day comparison. It does not approximate age by dividing a number of elapsed days by 365.
+
+## Age rules represented in the demonstration
+
+The age thresholds below are taken from the category rules discussed for Table No. 3, paragraphs 1–2.
+
+| Category | Minimum age | Validation |
+| --- | ---: | --- |
+| ВП 1–2 | 14 | Reject an applicant who has not reached 14 on the application date. |
+| ЗП 1–2 | 20 | Reject an applicant who has not reached 20 on the application date. |
+| ЗП 3–4 | 45 | Reject an applicant who has not reached 45 on the application date. |
+| ЗП 5–20 | No age threshold in these rules | Do not apply the 20- or 45-year threshold to these categories. |
+
+The last row is an important boundary condition: categories ЗП 5–20 are associated with other grounds, such as a change of personal data, appearance, document condition, loss, or correction. The demonstration must not accidentally extend the age rules for ЗП 1–4 to those categories.
+
+## Submission-channel rule: an open source reconciliation
+
+Table No. 4, as provided for this audit, lists ЕПГУ for ВП 1 and odd-numbered categories ЗП 1, 3, 5, 7, 9, 11, and 13. It does not list ЕПГУ for ВП 2 or the even-numbered ЗП categories, and it lists only ПВМ for ЗП 19–20.
+
+This differs from the broader `EPGU_ALLOWED` set initially proposed for the implementation. The final allow-list must not be treated as legally settled until it has been reconciled with the complete channel column in Table No. 1. The implementation and tests should identify which table is the authoritative source for each rule instead of silently merging the two tables.
+
+## Response behavior
+
+The intended response communicates whether the dossier is valid, any validation errors, and the generated MRZ when eligible.
+
+- For an eligible request, `valid` is `true` and the MRZ contains `line1` and `line2`, each exactly 44 characters long.
+- For an ineligible request, `valid` is `false`, `mrz` is `null`, and the error list explains the failed rule. For an age failure, the error should identify the relevant refusal ground (for example, “Основание отказа № 2”) where that mapping is confirmed by the source.
+
+MRZ generation is downstream of eligibility validation. A failed dossier check must not return a partially generated MRZ.
+
+## Regulatory source audit: recorded findings
+
+The source material reviewed for the demonstration contains four reported editorial or documentary defects:
+
+1. **Cross-reference:** paragraph 46 points to Table No. 2 where the relevant reference is reported to be Table No. 3.
+2. **Category-list punctuation:** category entries contain apparent concatenation or duplication errors, including `ЗП 8. ЗП 10` and `ЗП 6. ЗП 8`.
+3. **Footnote marker:** the footnote is rendered as `«2 1»`, suggesting that two footnote indices were merged or mistyped.
+4. **Chronology of document details:** the order date is reported as later than the publication or review date associated with the supplied material. The publication/check date must be retained alongside the source copy to make this finding independently verifiable.
+
+These are findings about the supplied document text, not corrections made to the legal source. The API must implement validated business rules, not silently repair editorial defects in a regulation.
+
+## Rules that remain unresolved
+
+The following values are intentionally not presented as settled API facts:
+
+- **Service duration:** a default of five working days was proposed, but the supplied extract did not include paragraph 10. Paragraphs 47–48 were described as allowing one working day for the decision and one working day for issuing the result. A five-day maximum must not be asserted until paragraph 10 or another authoritative provision is checked.
+- **ЕПГУ availability:** Table No. 4 and the incomplete Table No. 1 extract need to be reconciled before the final channel allow-list is frozen.
+- **Regulation title and effective date:** the title and commencement date should be copied from an authoritative publication record and stored as versioned metadata, not duplicated as unexplained literals across schemas.
+
+## Test strategy
+
+The test suite should cover the rule boundaries and the end-to-end contract:
+
+- one day before each age threshold is rejected; the threshold birthday itself is accepted;
+- ЗП 5–20 do not receive the age checks intended for ЗП 1–4;
+- ЕПГУ is accepted or rejected according to the explicitly selected source table, with that source recorded in the test name or fixture;
+- a valid request returns `valid = true` and two 44-character MRZ lines;
+- an invalid category/age combination returns `valid = false`, `mrz = null`, and the expected refusal-ground message;
+- MRZ generation errors are translated into a controlled client error rather than an unhandled server error.
+
+## Evidence and limitations
+
+The page records the rule interpretation and document defects supplied for this portfolio case. Before describing the implementation as legally compliant, retain the complete authoritative regulation, publication metadata, the relevant full tables and paragraphs, and test evidence linking each implemented rule to its source. The external document defects should remain separate from software defects and from assumptions made by the demonstration.
