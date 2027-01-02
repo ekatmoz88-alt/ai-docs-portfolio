@@ -65,19 +65,31 @@ const config = {
     ],
   ],
   themeConfig: {
+    docs: {
+      sidebar: {
+        autoCollapseCategories: true,
+        hideable: true,
+      },
+    },
     api: { authPersistence: false },
     navbar: {
       title: "TechDocs & AI QA",
       items: [
+        { to: "/", label: "Обзор", position: "left" },
         { to: "/ci-cd-dashboard", label: "CI/CD Dashboard", position: "left" },
         { to: "/api-architecture/overview", label: "API & Architecture", position: "left" },
-        { to: "/api-doc-plugin/docflow-ai-sandbox-api", label: "API Reference", position: "left" },
-        { to: "/api/orders/orders-api", label: "Orders API", position: "left" },
-        { to: "/api/consent-registry/consent-registry-audit-api", label: "Consent Registry & Audit API", position: "left" },
-        { href: "pathname:///ai-docs-portfolio/api-reference.html", label: "Swagger UI (OpenAPI 3.1)", position: "left" },
-        { to: "/ai-qa-verification/claim-pipeline", label: "AI Verification", position: "left" },
+        { type: "dropdown", label: "API References", position: "left", items: [
+          { to: "/api-doc-plugin/docflow-ai-sandbox-api", label: "DocFlow AI Sandbox API" },
+          { to: "/api/orders/orders-api", label: "Orders API" },
+          { to: "/api/consent-registry/consent-registry-audit-api", label: "Consent Registry & Audit API" },
+        ] },
+        { to: "/ai-qa-verification/claim-pipeline", label: "AI QA Verification", position: "left" },
         { to: "/codelabs/setup-docs-ci", label: "Codelabs", position: "left" },
-        { href: "https://github.com/ekatmoz88-alt/ai-docs-portfolio", label: "GitHub", position: "right" },
+        { type: "dropdown", label: "ADR & Glossary", position: "left", items: [
+          { to: "/adr/monorepo-docs-as-code", label: "Architecture Decision Records" },
+          { to: "/glossary", label: "Glossary" },
+          { to: "/changelog", label: "Changelog" },
+        ] },
       ],
     },
   },

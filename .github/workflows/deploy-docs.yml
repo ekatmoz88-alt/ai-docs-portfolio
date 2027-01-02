@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: false
 
 env:
@@ -19,7 +19,7 @@ env:
 
 jobs:
   quality-gate-and-build:
-    name: Verify AI QA, OpenAPI & Build Docs
+    name: Verify contracts, AI QA, docs integrity & build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,11 +30,10 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Run AI QA regression tests (pytest)
+      - name: Install Python test dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pytest pyyaml
-          pytest -v tests/
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v7
@@ -42,23 +41,27 @@ jobs:
           node-version: "20"
           cache: npm
 
-      - name: Install dependencies
+      - name: Install Node dependencies
         run: npm ci
 
-      - name: Lint OpenAPI 3.1 specs with Spectral
+      - name: Lint OpenAPI 3.1 contracts with Spectral
         run: npx spectral lint specs/*.yaml --fail-severity=error
+
+      - name: Run regression, Mermaid, link and bilingual integrity tests
+        run: pytest -v tests/
 
       - name: Build Docusaurus static site
         run: cp specs/docflow-api.yaml static/docflow-api.yaml && npm run build
 
       - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
         with:
           path: build/
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     needs: quality-gate-and-build
     runs-on: ubuntu-latest
     permissions:
@@ -66,7 +69,6 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

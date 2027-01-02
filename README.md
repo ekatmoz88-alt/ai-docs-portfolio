@@ -9,6 +9,8 @@
 
 ## Структура репозитория
 
+Проект использует **monorepo-структуру**: docs/, specs/, tests/ и src/ находятся в одном репозитории и проходят совместные проверки.
+
 В репозитории поддерживаются **3 спецификации OpenAPI 3.1**: DocFlow AI Sandbox API, Orders API и Consent Registry & Audit API.
 
 
@@ -21,7 +23,7 @@
 - **Автотесты (`pytest`):**
   - **[`tests/test_ai_claims.py`](tests/test_ai_claims.py)** — детерминированные регрессионные тесты, реализующие **fail-closed** шлюз валидации черновиков ИИ.
   - **[`tests/test_openapi_contract.py`](tests/test_openapi_contract.py)** — проверка структуры, схем и обязательных полей контрактов OpenAPI 3.1.
-  - **[`tests/test_docs_integrity.py`](tests/test_docs_integrity.py)** — проверка ссылочной целостности навигации в `sidebars.js` и отсутствия битых путей.
+  - **tests/test_docs_integrity.py** — проверка внутренних Markdown-ссылок, Mermaid-диаграмм и RU/EN-паритета коделябов.
 - **[`.github/workflows/deploy-docs.yml`](.github/workflows/deploy-docs.yml)** — CI/CD пайплайн контроля качества: запуск `pytest`, линтинг контрактов через `Spectral`, сборка `Docusaurus` и публикация на GitHub Pages.
 
 ## Локальный запуск и проверки
@@ -39,3 +41,7 @@ pytest -v tests/
 # Локальный предпросмотр портала
 npm start
 ```
+
+## Вспомогательные инструменты
+
+scripts/update_portfolio.py — локальная утилита синхронизации карточек портфолио. Она не вызывается GitHub Actions и запускается вручную при обновлении карточек.

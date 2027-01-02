@@ -24,15 +24,13 @@ A compact overview of the documentation quality pipeline in this repository. The
 
 ```mermaid
 flowchart TD
-    A["Push to main / Pull request / Manual run"] --> B["Checkout"]
-    B --> C["Python 3.11 + pytest"]
-    C --> D["Node.js 20 + npm ci"]
-    D --> E["Spectral: OpenAPI lint"]
-    E --> F["Docusaurus build"]
-    F --> G["Upload Pages artifact"]
-    G --> H{"Push or manual run on main?"}
-    H -->|Yes| I["Deploy to GitHub Pages"]
-    H -->|No: pull request| J["Checks and build only"]
+    A["Push / Pull request / Manual run"] --> B["Checkout and install dependencies"]
+    B --> C["Layer 1: Spectral contract lint"]
+    C --> D["Layer 2: pytest AI QA and docs integrity"]
+    D --> E["Layer 3: Docusaurus build and link gate"]
+    E --> F{"Push to main?"}
+    F -->|Yes| G["Layer 4: Upload and deploy Pages artifact"]
+    F -->|No| H["Checks and build only"]
 ```
 
 ## Verification layers
@@ -58,10 +56,11 @@ flowchart TD
 </details>
 
 <details>
-<summary>Documentation — Docusaurus</summary>
+<summary>Documentation Build & Link Gate — Docusaurus</summary>
 
 - Builds the static documentation site.
 - Uses `onBrokenLinks: "throw"` to fail the build on broken links.
+- Pytest checks Mermaid structure, internal Markdown links and RU/EN codelab parity.
 - Does not test backend functionality.
 
 </details>
@@ -70,7 +69,7 @@ flowchart TD
 <summary>Deployment — GitHub Pages</summary>
 
 - Uploads and deploys the generated static-site artifact.
-- Deployment runs only after the quality gate succeeds and only for pushes or manual runs on `main`.
+- Deployment runs only after the quality gate succeeds and only for a push to main; pull requests and manual workflow runs do not deploy.
 - A successful deployment proves publication of the static site, not availability of an API or AI service.
 
 </details>
@@ -84,6 +83,9 @@ flowchart TD
 - [English Codelab: Docs-as-Code & AI QA CI/CD](/codelabs/setup-docs-ci-en)
 - [AI QA claim validation methodology](/ai-qa-verification/claim-pipeline)
 - [API & architecture overview](/api-architecture/overview)
+- [Architecture Decision Records](/adr/monorepo-docs-as-code)
+- [Glossary](/glossary)
+- [Changelog](/changelog)
 
 ## Public site and source
 

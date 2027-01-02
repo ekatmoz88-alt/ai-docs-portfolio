@@ -6,15 +6,20 @@
 
 /* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #2e8555;
-  --ifm-color-primary-dark: #29784c;
-  --ifm-color-primary-darker: #277148;
-  --ifm-color-primary-darkest: #205d3b;
-  --ifm-color-primary-light: #33925d;
-  --ifm-color-primary-lighter: #359962;
-  --ifm-color-primary-lightest: #3cad6e;
+  --ifm-background-color: #f8fafc;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #1d4ed8;
+  --ifm-color-primary-darker: #1e40af;
+  --ifm-color-primary-darkest: #1e3a8a;
+  --ifm-color-primary-light: #3b82f6;
+  --ifm-color-primary-lighter: #60a5fa;
+  --ifm-color-primary-lightest: #93c5fd;
+  --ifm-font-color-base: #1e293b;
+  --ifm-toc-border-color: #e2e8f0;
   --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --doc-sidebar-width: 250px;
+  --docusaurus-highlighted-code-line-bg: rgba(37, 99, 235, 0.08);
 }
 
 /* For readability concerns, you should choose a lighter palette in dark mode. */
@@ -224,3 +229,14 @@
     font-size: 0.7rem;
   }
 }
+
+
+
+/* Minimal engineering portal chrome */
+.navbar { background:#ffffff; border-bottom:1px solid #e2e8f0; box-shadow:none; }
+.navbar__link,.navbar__title { color:#1e293b; }
+.navbar__link:hover,.navbar__link--active { color:#2563eb; background:transparent; }
+.navbar .button,.navbar .button--primary { color:#1e293b; background:transparent; border-color:transparent; box-shadow:none; }
+.navbar .button:hover,.navbar .button--primary:hover { color:#2563eb; background:#f8fafc; }
+.theme-doc-sidebar-menu .menu__link { font-size:.84rem; padding:.28rem .65rem; line-height:1.35; }
+.theme-doc-sidebar-menu .menu__list-item-collapsible > .menu__link { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:#64748b; font-weight:600; }

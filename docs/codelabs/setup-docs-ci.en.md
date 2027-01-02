@@ -105,7 +105,7 @@ The quality-gate job:
 6. Builds the Docusaurus site using `npm run build`.
 7. Uploads the generated `build/` directory as a GitHub Pages artifact.
 
-The deployment job waits for the quality-gate job to succeed, receives the uploaded artifact, and publishes it using `actions/deploy-pages@v4`.
+The deployment job waits for the quality-gate job to succeed, receives the uploaded artifact, and publishes it using actions/deploy-pages@v5. Both artifact upload and deployment are gated to pushes to main.
 
 The deployment job receives the required permissions:
 
@@ -114,7 +114,7 @@ The deployment job receives the required permissions:
 
 These permissions are scoped to the deployment job rather than granted to the entire workflow.
 
-The workflow deploys the site only for a push to the `main` branch or a manual run on `main`. Pull requests targeting `main` run validation and build checks but do not publish the site.
+The workflow deploys the site only for a push to the main branch. Pull requests and manual workflow runs execute validation and build checks but do not publish the site.
 
 ## Step 4. Understanding the Verification Boundaries
 

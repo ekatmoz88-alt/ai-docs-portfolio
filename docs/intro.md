@@ -9,6 +9,10 @@ title: Обзор портфолио
   <a className="button button--secondary button--sm" href="/ai-docs-portfolio/en/" aria-label="English version">ENG</a>
 </div>
 
+<div style={{marginBottom: '1.5rem'}}>
+  <a className="button button--primary" href="/ai-docs-portfolio/ci-cd-dashboard/">Открыть дашборд CI/CD и AI QA</a>
+</div>
+
 # Системный анализ, API-архитектура и верификация ИИ (AI QA)
 
 Добро пожаловать в инженерное портфолио. Здесь собраны сквозные кейсы, объединяющие **проектирование интеграций**, **Docs-as-Code** и **контроль качества генеративных моделей (LLM Verification)**.

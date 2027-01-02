@@ -11,7 +11,7 @@ import shutil
 import sys
 from pathlib import Path
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 
 
 def write_if_changed(path: Path, content: str) -> bool:

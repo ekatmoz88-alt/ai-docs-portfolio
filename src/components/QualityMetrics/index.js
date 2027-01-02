@@ -3,9 +3,9 @@ import styles from './styles.module.css';
 
 const metrics = [
   {
-    value: '14',
+    value: '19',
     label: 'pytest checks',
-    detail: '14 тестов собрано в текущем наборе tests/. Они проверяют AI QA-валидатор, целостность документации и OpenAPI-контракты.',
+    detail: '19 тестов собрано в текущем наборе tests/. Они проверяют AI QA-валидатор, целостность документации и OpenAPI-контракты.',
     source: 'https://github.com/ekatmoz88-alt/ai-docs-portfolio/tree/main/tests',
     sourceLabel: 'Открыть тесты',
   },
@@ -24,9 +24,9 @@ const metrics = [
     sourceLabel: 'Открыть конфигурацию',
   },
   {
-    value: '2',
-    label: 'CI/CD jobs',
-    detail: 'Первое задание запускает pytest, Spectral и сборку Docusaurus. Второе публикует GitHub Pages только после успешного первого задания.',
+    value: '2 / 4',
+    label: 'Workflow jobs / validation layers',
+    detail: 'В workflow два jobs: quality-gate-and-build и deploy. Четыре слоя контроля: Spectral contract lint, pytest AI QA and documentation integrity, Docusaurus build and link gate, controlled GitHub Pages deployment after green CI.',
     source: 'https://github.com/ekatmoz88-alt/ai-docs-portfolio/blob/main/.github/workflows/deploy-docs.yml',
     sourceLabel: 'Открыть workflow',
   },
