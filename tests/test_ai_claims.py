@@ -43,9 +43,15 @@ def verify_ai_draft(source_text: str, ai_payload: dict) -> dict:
                     raise InvalidOperation
                 normalized = format(decimal_amount.quantize(Decimal("0.01")), "f")
                 integer_value = format(decimal_amount.quantize(Decimal("1")), "f")
-                pattern = rf"(?<!\d)(?:{re.escape(normalized)}|{re.escape(integer_value)})(?!\d)"
-                if not re.search(pattern, source_text):
-                    errors.append(f"P0_HALLUCINATION: amountRub {normalized} not found in source")
+                numeric_value = rf"(?:{re.escape(normalized)}|{re.escape(integer_value)})"
+                amount_context = (
+                    rf"(?i)(?:сумма(?:\s+налога)?(?:\s+к\s+возврату)?|amount(?:rub)?)"
+                    rf"\s*[:：]?\s*(?:₽|руб\.?\s*)?{numeric_value}(?!\d)"
+                )
+                if not re.search(amount_context, source_text):
+                    errors.append(
+                        f"P0_HALLUCINATION: amountRub {normalized} not found in amount context"
+                    )
             except (InvalidOperation, ValueError):
                 errors.append(f"P0_FORMAT: invalid amountRub value {amount!r}")
 
@@ -97,6 +103,21 @@ def test_hallucinated_amount_blocked():
     result = verify_ai_draft(SAMPLE_SOURCE, payload)
     assert result["passed"] is False
     assert any("P0_HALLUCINATION: amountRub" in err for err in result["errors"])
+
+
+def test_year_is_not_accepted_as_tax_amount():
+    payload = {
+        "humanReviewRequired": True,
+        "confidenceScore": 0.95,
+        "extractedFields": {
+            "taxpayerId": "000000000000",
+            "declarationYear": 2025,
+            "amountRub": 2025,
+        },
+    }
+    result = verify_ai_draft(SAMPLE_SOURCE, payload)
+    assert result["passed"] is False
+    assert any("amountRub 2025.00 not found in amount context" in err for err in result["errors"])
 
 
 def test_bypass_human_review_blocked():

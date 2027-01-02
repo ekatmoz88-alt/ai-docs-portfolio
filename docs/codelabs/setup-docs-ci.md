@@ -63,14 +63,14 @@ Workflow расположен в .github/workflows/deploy-docs.yml и выпол
 3. Настраивает Node.js 20 и устанавливает зависимости через npm ci.
 4. Запускает npx spectral lint specs/*.yaml --fail-severity=error.
 5. Копирует OpenAPI-файл в статические ресурсы и собирает Docusaurus через npm run build.
-6. Загружает каталог build/ с помощью actions/upload-pages-artifact@v3.
-7. После успешной сборки job deploy публикует артефакт с помощью actions/deploy-pages@v4.
+6. Только для push в main загружает каталог build/ с помощью actions/upload-pages-artifact@v5.
+7. Только для push в main job deploy публикует артефакт с помощью actions/deploy-pages@v5.
 
 В конфигурации Docusaurus включена строгая проверка ссылок: onBrokenLinks: "throw".
 
-Публикация выполняется для push в main и ручного запуска workflow в main. Pull request запускает проверки и сборку, но не публикацию.
+Публикация выполняется только для push в main. Pull request и ручной запуск workflow выполняют проверки и сборку, но не публикацию.
 
-## Что именно подтверждают проверки
+## Шаг 4. Границы доказательств
 
 | Проверка | Что подтверждает | Чего не подтверждает |
 |---|---|---|

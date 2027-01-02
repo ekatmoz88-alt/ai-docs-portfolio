@@ -53,4 +53,6 @@ Welcome to this engineering portfolio. It brings together end-to-end case studie
 
 ---
 
-[Open the CI/CD & AI QA Dashboard](/ai-docs-portfolio/ci-cd-dashboard)
+<div style={{marginTop: '1.5rem'}}>
+  <a className="button button--primary" href="/ai-docs-portfolio/ci-cd-dashboard/">Open the CI/CD & AI QA Dashboard</a>
+</div>

@@ -65,23 +65,23 @@ sequenceDiagram
         Browser->>API: POST /api/v2/projects/{projectId}/pageviews
         Note right of Browser: page_url = https://example.org
         API->>Quota: Проверить квоту и event_id
-        Quota-->>API: Допуск выдан; grant_id = grant-demo-001
-        API-->>Browser: 201 Created + grant_id (одноразовый)
+        Quota-->>API: Допуск выдан, grant id grant-demo-001
+        API-->>Browser: 201 Created, одноразовый grant id
     end
 
     rect rgb(235, 250, 240)
         Note over Browser,Store: Phase 2 — Consent Persistence
-        Browser->>API: POST /api/v2/projects/{projectId}/consents<br/>grant_id = grant-demo-001
+        Browser->>API: POST consents endpoint with grant id grant-demo-001
         API->>Quota: Проверить grant_id и пометить использованным
-        Quota-->>API: grant_id подтверждён; повторное использование запрещено
+        Quota-->>API: Grant id подтверждён, повторное использование запрещено
         Note over API: Замаскировать IP: 192.168.0.0
         Note over API: Вычислить HMAC user_hash из временных входных ПДн
         Note over API: Исходные ПДн не сохранять
-        API->>Store: Сохранить метаданные согласия и UF_HASH = sha256:demo-a91c
-        Note right of Store: user_hash = hmac:demo-7f2b вычислен для контроля<br/>Исходные ПДн не сохраняются
+        API->>Store: Сохранить метаданные согласия, UF_HASH sha256:demo-a91c
+        Note right of Store: user_hash hmac:demo-7f2b вычислен для контроля. Исходные ПДн не сохраняются
         Store-->>API: Запись сохранена
-        API-->>Browser: 201 Created + hash = sha256:demo-a91c
-        API-->>Browser: Set-Cookie: consent_receipt_hash=sha256:demo-a91c
+        API-->>Browser: 201 Created, receipt hash sha256:demo-a91c
+        API-->>Browser: Установить cookie consent_receipt_hash
     end
 
     rect rgb(250, 245, 235)
@@ -90,13 +90,13 @@ sequenceDiagram
         Note right of Browser: Authorization: Bearer <JWT>
         Audit->>Store: Найти запись по UF_HASH
         Store-->>Audit: Одна запись согласия
-        Audit-->>Browser: 200 OK — плоский JSON-объект записи
+        Audit-->>Browser: 200 OK, плоская JSON запись
 
         Browser->>Audit: GET /api/v2/projects/{projectId}/consents
         Note right of Browser: Authorization: Bearer <JWT>
         Audit->>Store: Получить доступные записи проекта
         Store-->>Audit: Список записей
-        Audit-->>Browser: 200 OK — {count, items[]}
+        Audit-->>Browser: 200 OK, count и items
     end
 ```
 
